@@ -11,6 +11,21 @@
         ],
         "createdAt": "2026-12-02T22:36:18.250Z",
         "reason": "Claude: ticket notches are intentionally clipped into half-circles by the ticket's overflow:hidden (boarding-pass perforation look in a rendered video, no interactive popovers)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-02T22:50:59.126Z",
+        "reason": "Claude: same brand font, lowercase as reported by the detector"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/teasers/farm.html"
+        ],
+        "createdAt": "2026-12-02T22:50:59.768Z",
+        "reason": "Claude: the 6px dashed border-top is the boarding-pass perforation line, not a card side accent"
       }
     ]
   }
