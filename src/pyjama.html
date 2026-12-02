@@ -1,0 +1,346 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pyjama Movie Day</title>
+<style>
+  @font-face { font-family: 'Montserrat'; src: url('../assets/fonts/Montserrat-latin.woff2') format('woff2'); font-weight: 100 900; }
+  :root {
+    --teal:#00AEBC; --navy:#134577; --deep:#0C2D4D; --tealL:#66CED7; --amber:#F5A623; --cream:#FFF6E9; --white:#fff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:var(--deep); font-family:'Montserrat', sans-serif; }
+  #stage { position:absolute; inset:0; overflow:hidden; background:var(--deep); }
+  .layer { position:absolute; inset:0; }
+  .bg { position:absolute; inset:-4%; background-size:cover; background-position:center; will-change:transform; }
+  #grade { background:
+      radial-gradient(ellipse 120% 80% at 50% 40%, rgba(0,0,0,0) 45%, rgba(6,20,38,.55) 100%),
+      linear-gradient(to bottom, rgba(12,45,77,.55) 0%, rgba(12,45,77,0) 22%, rgba(12,45,77,0) 45%, rgba(8,28,50,.82) 72%, rgba(8,28,50,.92) 100%); }
+  #leak { mix-blend-mode:screen; }
+  canvas { position:absolute; inset:0; }
+  .txt { position:absolute; left:0; right:0; text-align:center; color:#fff; font-weight:900; letter-spacing:-.01em; line-height:.95; white-space:nowrap; }
+  .shadow { text-shadow: 0 8px 30px rgba(4,16,30,.55); }
+
+  /* hook */
+  #hook .w1 { top:330px; font-size:100px; }
+  #hook .w2 { top:440px; font-size:200px; }
+  #hook .w3 { top:665px; font-size:112px; color:var(--teal); }
+  #hook2 .n  { top:600px; font-size:360px; color:var(--teal); letter-spacing:-.04em; }
+  #hook2 .l1 { top:1010px; font-size:150px; }
+  #hook2 .l2 { top:1228px; font-size:52px; font-weight:800; color:var(--tealL); letter-spacing:.1em; }
+  #dim { background:rgba(8,28,50,.55); }
+  /* checklist */
+  #list .title { position:absolute; left:0; right:0; top:860px; text-align:center; color:var(--tealL); font-weight:800; font-size:44px; letter-spacing:.3em; }
+  #list .item { position:absolute; left:120px; display:flex; align-items:center; gap:30px; color:#fff; font-weight:900; font-size:70px; white-space:nowrap; text-shadow:0 8px 30px rgba(4,16,30,.6); }
+  #list .item i { font-style:normal; color:var(--teal); }
+  #list .chk { width:92px; height:92px; border-radius:50%; background:var(--teal); display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  #list .chk svg { width:56px; height:56px; }
+  #hook2 .bar { position:absolute; left:340px; width:400px; height:14px; top:1178px; background:var(--amber); border-radius:7px; }
+
+  /* event block */
+  .ev { position:absolute; inset:0; }
+  .ev .count { position:absolute; left:0; right:0; top:962px; text-align:center; color:var(--tealL); font-weight:800; font-size:40px; letter-spacing:.35em; }
+  .ev .pill { position:absolute; left:50%; top:1060px; transform-origin:center; background:#fff; color:var(--navy); font-weight:900; font-size:70px; padding:14px 40px 16px; border-radius:22px; white-space:nowrap; box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  .ev .pill b { color:var(--teal); font-weight:900; }
+  .ev .line { position:absolute; left:0; right:0; overflow:hidden; height:140px; }
+  .ev .line span { display:block; text-align:center; color:#fff; font-weight:900; font-size:124px; line-height:140px; letter-spacing:-.015em; text-shadow:0 8px 30px rgba(4,16,30,.6); white-space:nowrap; }
+  .ev .line span i { font-style:normal; color:var(--teal); }
+  .ev .tag { position:absolute; left:50%; top:1470px; background:var(--teal); color:var(--deep); font-weight:800; font-size:40px; letter-spacing:.08em; padding:12px 30px; border-radius:999px; white-space:nowrap; }
+
+  /* chrome */
+  #bars { position:absolute; left:60px; right:60px; top:250px; height:8px; display:flex; gap:12px; }
+  #bars div { flex:1; background:rgba(255,255,255,.28); border-radius:4px; overflow:hidden; }
+  #bars div i { display:block; height:100%; width:0; background:#fff; }
+  #mark { position:absolute; left:60px; top:285px; width:84px; }
+
+  /* wipe */
+  .wipe { position:absolute; top:-20%; height:140%; width:160%; transform-origin:center; }
+
+  /* end card */
+  #endbg { background:url('../assets/brand/pattern-navy-1080x1920.png') center/cover; }
+  #seal { position:absolute; left:50%; top:370px; width:420px; margin-left:-210px; }
+  #ring { position:absolute; left:50%; top:580px; width:420px; height:420px; margin:-210px 0 0 -210px; border:6px solid var(--teal); border-radius:50%; }
+  #school { top:860px; font-size:40px; font-weight:700; letter-spacing:.02em; color:#fff; }
+  #stay { top:980px; font-size:150px; }
+  #stay span { display:inline-block; }
+  #more { top:1150px; font-size:58px; font-weight:800; color:var(--tealL); letter-spacing:.06em; }
+  #follow { top:1250px; font-size:38px; font-weight:800; letter-spacing:.3em; color:#fff; }
+  #cta { position:absolute; left:50%; top:1320px; transform:translateX(-50%); display:flex; align-items:center; gap:22px; background:var(--amber); color:var(--deep); font-weight:900; font-size:62px; padding:22px 46px; border-radius:999px; box-shadow:0 18px 50px rgba(0,0,0,.35); white-space:nowrap; }
+  #cta svg { width:62px; height:62px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world" class="layer">
+    <!-- backgrounds -->
+    <div id="bgs" class="layer"></div>
+    <div id="grade" class="layer"></div>
+    <canvas id="leak" width="1080" height="1920"></canvas>
+    <canvas id="fx" width="1080" height="1920"></canvas>
+
+    <!-- hook -->
+    <div id="hook" class="layer">
+      <div class="txt shadow w1">SEND THEM TO</div>
+      <div class="txt shadow w2">SCHOOL</div>
+      <div class="txt shadow w3">IN PYJAMAS?</div>
+    </div>
+    <div id="hook2" class="layer">
+      <div class="txt shadow n">YES.</div>
+      <div class="txt shadow l1">REALLY.</div>
+      <div class="bar"></div>
+      <div class="txt l2">THIS FRIDAY · 11 DEC</div>
+    </div>
+
+    <!-- events -->
+    <div id="events" class="layer"></div>
+    <div id="list" class="layer">
+      <div id="dim" class="layer"></div>
+      <div class="title">FRIDAY CHECKLIST</div>
+    </div>
+
+    <!-- chrome -->
+    <div id="chrome" class="layer">
+      <div id="bars"></div>
+      <img id="mark" src="../assets/brand/logo-symbol-white.png">
+    </div>
+
+    <!-- end card -->
+    <div id="end" class="layer">
+      <div id="endbg" class="layer"></div>
+      <div id="ring"></div>
+      <img id="seal" src="../assets/brand/logo-seal.png">
+      <div id="school" class="txt">International Maarif Schools of Tunisia</div>
+      <div id="stay" class="txt shadow"></div>
+      <div id="more" class="txt">FRIDAY · 11 DEC</div>
+      <div id="follow" class="txt">FOLLOW US</div>
+      <div id="cta">
+        <!-- Instagram -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0C2D4D" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="#0C2D4D" stroke="none"/></svg>
+        <!-- Facebook -->
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#0C2D4D"/><path d="M13.3 19.5v-6.1h2.1l.3-2.5h-2.4V9.4c0-.7.2-1.2 1.2-1.2h1.3V6c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.6v2.5h2.1v6.1z" fill="#F5A623"/></svg>
+        <span>@maariftn</span>
+      </div>
+    </div>
+
+    <!-- wipes on top -->
+    <div id="wipes" class="layer"></div>
+    <div id="flash" class="layer" style="background:#fff;opacity:0"></div>
+  </div>
+</div>
+
+<script>
+// ---------- data ----------
+const BEAT=60/123, PHASE=0.401, B=k=>+(PHASE+k*BEAT).toFixed(3);
+const IMGS = ['p1-hero','p2-ven','p3-ted','p4-pop'].map(n=>`../assets/pyjama/${n}.png`);
+window.PRELOAD = IMGS;
+const HOOK_IMG = 2; // teddy
+const EVENTS = [
+  { s:B(6),  e:B(14), img:1, pill:'FRI <b>·</b> 11 DEC',      lines:['PYJAMA','<i>DAY</i>'],      tag:'+ MOVIE MARATHON',           kb:[1.18,1.04, 0,  0, 40,-20] },
+  { s:B(14), e:B(22), img:0, pill:'PRESS <b>▶</b> PLAY',      lines:['MOVIE','<i>MARATHON</i>'],  tag:'LED BY OUR STUDENT COUNCIL', kb:[1.04,1.16, 0,  0,-60,-20] },
+  { s:B(22), e:B(30), img:3, pill:'WHILE THEY <b>WATCH</b>',  lines:['FREE','<i>POPCORN</i>'],    tag:"IT'S ON US",                 kb:[1.22,1.08, 0,  0,-120,0], pop:true },
+];
+const LIST = { s:B(30), e:B(38), img:0, items:[ ['COMFY PYJAMAS',B(31)], ['BIG SMILES',B(33)], ['POPCORN · <i>ON US</i>',B(35)] ] };
+const SEGS = [...EVENTS, LIST];
+const END_START = B(38), DURATION = 23.5;
+const CUTS = [B(6),B(14),B(22),B(30),B(38)];
+
+// ---------- helpers ----------
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p = (t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const eOutExpo=k=>k>=1?1:1-Math.pow(2,-10*k);
+const eOutBack=(k,s=1.9)=>1+(s+1)*Math.pow(k-1,3)+s*Math.pow(k-1,2);
+const eInOut=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const eIn=k=>k*k*k;
+function rnd(seed){ let x=Math.sin(seed*9301+49297)*233280; return x-Math.floor(x); }
+const $=id=>document.getElementById(id);
+
+// ---------- build DOM ----------
+const bgs=$('bgs');
+const bgEls = IMGS.map(src=>{ const d=document.createElement('div'); d.className='bg'; d.style.backgroundImage=`url(${src})`; d.style.opacity=0; bgs.appendChild(d); return d; });
+const evRoot=$('events');
+const evEls = EVENTS.map((ev,i)=>{
+  const w=document.createElement('div'); w.className='ev';
+  w.innerHTML = `<div class="count">0${i+1} / 0${EVENTS.length}</div>
+    <div class="pill">${ev.pill}</div>
+    ${ev.lines.map((l,j)=>`<div class="line" style="top:${1190+j*140}px"><span>${l}</span></div>`).join('')}
+    <div class="tag">${ev.tag}</div>`;
+  evRoot.appendChild(w); return w;
+});
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const listEl=$('list');
+const itemEls = LIST.items.map(([txt],j)=>{ const d=document.createElement('div'); d.className='item'; d.style.top=`${990+j*150}px`;
+  d.innerHTML=`<div class="chk">${CHECK}</div><span>${txt}</span>`; listEl.appendChild(d); return d; });
+const bars=$('bars'); const barFills = SEGS.map(()=>{ const d=document.createElement('div'); const i=document.createElement('i'); d.appendChild(i); bars.appendChild(d); return i; });
+const wipes=$('wipes');
+const wipeEls = CUTS.map(()=>{ const a=document.createElement('div'); a.className='wipe'; a.style.background='#00AEBC';
+  const b=document.createElement('div'); b.className='wipe'; b.style.background='#134577'; wipes.appendChild(b); wipes.appendChild(a); return [a,b]; });
+const stay=$('stay'); stay.innerHTML='SEE YOU'.split('').map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('');
+const stayLetters=[...stay.children];
+
+// ---------- particles ----------
+const fx=$('fx').getContext('2d'), leak=$('leak').getContext('2d');
+const COLORS=['#00AEBC','#66CED7','#F5A623','#FFFFFF','#FFF6E9'];
+function burst(ctx,t,t0,seed,cx,cy,n=90,power=1){
+  const dt=t-t0; if(dt<0||dt>2.6) return;
+  for(let i=0;i<n;i++){
+    const a=rnd(seed+i)*Math.PI*2, sp=(700+rnd(seed+i*3)*1500)*power;
+    const vx=Math.cos(a)*sp, vy=Math.sin(a)*sp-500;
+    const drag=Math.exp(-2.2*dt), k=(1-drag)/2.2;
+    const x=cx+vx*k, y=cy+vy*k+0.5*900*dt*dt*0.6;
+    const rot=dt*(4+rnd(seed+i*7)*10), sz=12+rnd(seed+i*5)*20;
+    ctx.save(); ctx.globalAlpha=clamp(1.6-dt*0.8); ctx.translate(x,y); ctx.rotate(rot);
+    ctx.fillStyle=COLORS[i%COLORS.length];
+    if(i%3===0){ ctx.beginPath(); ctx.arc(0,0,sz*0.4,0,7); ctx.fill(); } else ctx.fillRect(-sz/2,-sz/5,sz,sz/2.5);
+    ctx.restore();
+  }
+}
+// popcorn kernels: puffy cream clusters that pop up and fall with gravity
+function kernel(ctx,x,y,r,rot,a){
+  ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(rot);
+  ctx.fillStyle='#E9B85A'; ctx.beginPath(); ctx.arc(r*0.15,r*0.35,r*0.45,0,7); ctx.fill();
+  const g=ctx.createRadialGradient(-r*0.3,-r*0.3,r*0.1,0,0,r*1.2); g.addColorStop(0,'#FFFFFF'); g.addColorStop(1,'#F7E3B5');
+  ctx.fillStyle=g;
+  [[-0.45,-0.1,0.55],[0.35,-0.3,0.55],[0.05,0.25,0.6],[-0.1,-0.5,0.45]].forEach(([dx,dy,rr])=>{ ctx.beginPath(); ctx.arc(dx*r,dy*r,rr*r,0,7); ctx.fill(); });
+  ctx.restore();
+}
+function popBurst(ctx,t,t0,seed,cx,cy,n=40,power=1){
+  const dt=t-t0; if(dt<0||dt>3) return;
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+(rnd(seed+i)-0.5)*2.2, sp=(900+rnd(seed+i*3)*1300)*power;
+    const x=cx+Math.cos(a)*sp*dt*0.75, y=cy+Math.sin(a)*sp*dt*0.75+0.5*2600*dt*dt;
+    kernel(ctx,x,y,16+rnd(seed+i*5)*16,dt*(2+rnd(seed+i*7)*5),clamp(2.2-dt));
+  }
+}
+function rays(ctx,t,alpha){
+  if(alpha<=0) return;
+  ctx.save(); ctx.translate(540,860); ctx.rotate(t*0.35);
+  for(let i=0;i<14;i++){ ctx.rotate(Math.PI*2/14); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(1600,-120); ctx.lineTo(1600,120); ctx.closePath();
+    ctx.fillStyle=`rgba(245,166,35,${0.08*alpha})`; ctx.fill(); }
+  ctx.restore();
+}
+function sparkles(ctx,t,alpha){
+  for(let i=0;i<40;i++){ const x=rnd(i*11)*1080, y=(rnd(i*13)*1920 - t*(60+rnd(i)*120))%1920; const yy=y<0?y+1920:y;
+    const tw=0.5+0.5*Math.sin(t*6+i); ctx.globalAlpha=alpha*tw*0.8; ctx.fillStyle=i%4?'#FFF6E9':'#66CED7';
+    ctx.beginPath(); ctx.arc(x,yy,2+rnd(i*17)*4,0,7); ctx.fill(); }
+  ctx.globalAlpha=1;
+}
+function kb(b,t,s,e,kbv,punchAmt=0.10){ const k=eInOut(p(t,s,e)); const [s0,s1,x0,x1,y0,y1]=kbv;
+  const punch=1+punchAmt*(1-eOutExpo(p(t,s,s+0.45)));
+  b.style.opacity=1; b.style.filter='saturate(1.12) contrast(1.06)';
+  b.style.transform=`translate(${lerp(x0,x1,k)}px,${lerp(y0,y1,k)}px) scale(${lerp(s0,s1,k)*punch})`; }
+
+// ---------- render(t) ----------
+function render(t){
+  let shake=0; [[0.0,.8],[0.38,1.3],[0.89,.9],[1.92,1.2],...EVENTS.map(e=>[e.s+0.18,.7]),...LIST.items.map(i=>[i[1]+0.1,.5])].forEach(([t0,a])=>{ const d=t-t0; if(d>=0&&d<.35) shake+=a*(1-d/.35); });
+  const sx=Math.sin(t*93)*16*shake, sy=Math.cos(t*77)*16*shake;
+  $('world').style.transform=`translate(${sx}px,${sy}px)`;
+  fx.clearRect(0,0,1080,1920); leak.clearRect(0,0,1080,1920);
+
+  // ---- backgrounds ----
+  bgEls.forEach(b=>b.style.opacity=0);
+  if(t<B(6)){ // hook: teddy, dimmed, slow push with a punch on each word
+    const b=bgEls[HOOK_IMG]; const punch=[0,0.38,0.89,1.92].reduce((m,t0)=>m+0.05*(1-eOutExpo(p(t,t0,t0+0.4)))*(t>=t0?1:0),0);
+    b.style.opacity = t<1.85 ? 0.5 : 0.38; b.style.filter='saturate(1.2) contrast(1.1)';
+    b.style.transform=`translateY(${t<1.85?230:0}px) scale(${1.25-0.12*p(t,0,B(6))+punch})`;
+  }
+  EVENTS.forEach(ev=>{ if(t>=ev.s && t<ev.e+0.01) kb(bgEls[ev.img],t,ev.s,ev.e,ev.kb); });
+  if(t>=LIST.s && t<LIST.e+0.01) kb(bgEls[LIST.img],t,LIST.s,LIST.e,[1.30,1.18,0,0,-200,-160],0.06);
+  $('grade').style.opacity = (t>=B(6) && t<END_START)?1:0;
+
+  // ---- hook ----
+  const hook=$('hook'); const H=[...hook.children];
+  const hookOn = t<1.95; hook.style.display=hookOn?'block':'none';
+  if(hookOn){
+    const out = eIn(p(t,1.72,1.92));
+    [[0,0.0],[1,0.38],[2,0.89]].forEach(([j,t0])=>{ const k=p(t,t0,t0+0.28); const el=H[j];
+      const sc = j===2 ? lerp(1.6,1,eOutBack(k,1.5)) : lerp(2.6,1,eOutBack(k,1.4));
+      el.style.opacity = (k>0?1:0)*(1-out);
+      el.style.transform=`rotate(${j===2?lerp(-8,-3,eOutExpo(k)):0}deg) scale(${sc*(1+out*0.8)})`; });
+    rays(fx,t,clamp(t/0.3)*(1-out));
+  }
+  const hook2=$('hook2'); const on2 = t>=1.85 && t<B(6); hook2.style.display=on2?'block':'none';
+  if(on2){ const [n,l1,bar,l2]=[...hook2.children];
+    const k1=p(t,1.9,2.2), k2=p(t,2.12,2.42), k3=p(t,2.3,2.6), k4=p(t,2.4,2.7);
+    n.style.transform=`scale(${lerp(3.2,1,eOutBack(k1,1.2))}) rotate(${lerp(-12,0,eOutExpo(k1))}deg)`; n.style.opacity=k1>0?1:0;
+    l1.style.transform=`translateY(${lerp(80,0,eOutExpo(k2))}px)`; l1.style.opacity=k2;
+    bar.style.transform=`scaleX(${eOutExpo(k3)})`;
+    l2.style.opacity=k4; l2.style.letterSpacing=`${lerp(.3,.1,eOutExpo(k4))}em`;
+    rays(fx,t+3,1); sparkles(fx,t,1);
+  }
+  burst(fx,t,0.40,2,540,850,70,1.1);
+  popBurst(fx,t,1.92,3,540,1900,46,1.25);
+
+  // ---- events ----
+  EVENTS.forEach((ev,i)=>{
+    const el=evEls[i]; const on=t>=ev.s && t<ev.e; el.style.display=on?'block':'none'; if(!on) return;
+    const d=t-ev.s, outK=eIn(p(t,ev.e-0.3,ev.e));
+    const [count,pill,...rest]=[...el.children]; const tag=rest.pop(); const lines=rest;
+    const kc=p(d,0.15,0.45); count.style.opacity=kc*(1-outK); count.style.letterSpacing=`${lerp(.8,.35,eOutExpo(kc))}em`;
+    const kp=p(d,0.12,0.42);
+    pill.style.opacity=kp>0?1-outK:0;
+    pill.style.transform=`translateX(-50%) scale(${lerp(2.6,1,eOutBack(kp,1.6))*(1-outK*0.3)}) rotate(${lerp(-14,-3,eOutExpo(kp))}deg)`;
+    lines.forEach((ln,j)=>{ const k=p(d,0.30+j*0.10,0.70+j*0.10); const sp=ln.firstElementChild;
+      sp.style.transform=`translateY(${lerp(150,0,eOutExpo(k)) - outK*150}px)`; });
+    const kt=p(d,0.75,1.1); tag.style.opacity=kt*(1-outK);
+    tag.style.transform=`translateX(-50%) translateY(${lerp(40,0,eOutBack(kt,1.5))}px)`;
+    if(ev.pop){ popBurst(fx,t,ev.s+0.15,40,540,1950,40,1.3); popBurst(fx,t,ev.s+0.15+BEAT*2,41,300,1950,24,1.1); popBurst(fx,t,ev.s+0.15+BEAT*4,42,780,1950,24,1.1); }
+    else if(d<1.6) burst(fx,t,ev.s+0.2,10+i*7,540,1100,40,0.8);
+    sparkles(fx,t,0.5);
+  });
+
+  // ---- checklist ----
+  const lOn = t>=LIST.s && t<LIST.e; listEl.style.display=lOn?'block':'none';
+  if(lOn){ const outK=eIn(p(t,LIST.e-0.3,LIST.e)); const title=listEl.children[1];
+    const kt=p(t,LIST.s+0.1,LIST.s+0.45); title.style.opacity=kt*(1-outK); title.style.letterSpacing=`${lerp(.7,.3,eOutExpo(kt))}em`;
+    $('dim').style.opacity=p(t,LIST.s,LIST.s+0.3);
+    LIST.items.forEach(([,t0],j)=>{ const el=itemEls[j]; const k=p(t,t0,t0+0.35); const kk=p(t,t0,t0+0.3);
+      el.style.opacity=(k>0?1:0)*(1-outK);
+      el.style.transform=`translateX(${lerp(-160,0,eOutExpo(k))}px)`;
+      el.firstElementChild.style.transform=`scale(${eOutBack(kk,2.2)})`;
+      burst(fx,t,t0+0.05,60+j*9,170,1036+j*150,26,0.45); });
+    popBurst(fx,t,LIST.items[2][1]+0.05,70,540,1950,30,1.15);
+    sparkles(fx,t,0.5);
+  }
+
+  // ---- chrome ----
+  const chromeOn = t>=B(6) && t<END_START; $('chrome').style.display=chromeOn?'block':'none';
+  SEGS.forEach((sg,i)=> barFills[i].style.width = `${p(t,sg.s,sg.e)*100}%`);
+  $('mark').style.opacity = p(t,3.4,3.8)*0.9;
+
+  // ---- warm projector glow ----
+  if(t>=B(6)){ const lx=540+Math.sin(t*0.7)*420, ly=420+Math.cos(t*0.5)*240;
+    const g=leak.createRadialGradient(lx,ly,0,lx,ly,760); g.addColorStop(0,'rgba(245,166,35,0.24)'); g.addColorStop(1,'rgba(245,166,35,0)');
+    leak.fillStyle=g; leak.fillRect(0,0,1080,1920); }
+
+  // ---- end card ----
+  const end=$('end'); const endOn=t>=END_START; end.style.display=endOn?'block':'none';
+  if(endOn){ const d=t-END_START;
+    $('endbg').style.transform=`scale(${1.12-0.08*eInOut(p(d,0,4.5))})`;
+    const ks=p(d,0.15,0.6); $('seal').style.transform=`scale(${eOutBack(ks,1.8)})`; $('seal').style.opacity=ks>0?1:0;
+    const kr=p(d,0.35,1.3); $('ring').style.transform=`scale(${lerp(0.9,1.7,eOutExpo(kr))})`; $('ring').style.opacity=(1-kr)*(kr>0?1:0);
+    const kn=p(d,0.55,0.9); $('school').style.opacity=kn; $('school').style.transform=`translateY(${lerp(30,0,eOutExpo(kn))}px)`;
+    stayLetters.forEach((s,i)=>{ const k=p(d,0.75+i*0.05,1.15+i*0.05); s.style.transform=`translateY(${lerp(120,0,eOutBack(k,1.6))}px) scale(${lerp(.4,1,eOutExpo(k))})`; s.style.opacity=k>0?1:0; });
+    const km=p(d,1.3,1.65); $('more').style.opacity=km; $('more').style.transform=`translateY(${lerp(30,0,eOutExpo(km))}px)`;
+    const kf=p(d,1.6,1.9); $('follow').style.opacity=kf; $('follow').style.letterSpacing=`${lerp(.6,.3,eOutExpo(kf))}em`;
+    const kc=p(d,1.8,2.2); const pulse = d>2.4 ? 1+0.035*Math.sin((d-2.4)*6.5) : 1;
+    $('cta').style.transform=`translateX(-50%) scale(${eOutBack(kc,1.7)*pulse})`; $('cta').style.opacity=kc>0?1:0;
+    sparkles(fx,t,0.9); popBurst(fx,t,END_START+0.3,99,540,1950,44,1.3);
+  }
+
+  // ---- wipes ----
+  CUTS.forEach((c,i)=>{ const [a,b]=wipeEls[i]; const k=p(t,c-0.22,c+0.22);
+    if(k<=0||k>=1){ a.style.display=b.style.display='none'; return; }
+    a.style.display=b.style.display='block';
+    const xa=lerp(-1900,1900,eInOut(k)), xb=lerp(-1900,1900,eInOut(clamp(k*1.12-0.06)));
+    a.style.transform=`translateX(${xa}px) skewX(-18deg)`; b.style.transform=`translateX(${xb-260}px) skewX(-18deg)`; b.style.left=a.style.left='-30%'; });
+
+  // ---- flashes ----
+  let fl=0; [[0.0,.7],[1.85,1],[END_START,.5]].forEach(([t0,a])=>{ const d=t-t0; if(d>=0&&d<.25) fl=Math.max(fl,a*(1-d/.25)); });
+  $('flash').style.opacity=fl;
+}
+window.render=render; window.DURATION=DURATION;
+render(0);
+</script>
+</body>
+</html>

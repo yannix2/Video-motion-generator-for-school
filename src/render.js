@@ -1,5 +1,5 @@
 // Renders src/reel.html frame-by-frame with Playwright and encodes an MP4 with ffmpeg.
-// Usage: node src/render.js [--out output/reel.mp4] [--fps 30] [--audio assets/audio/music.mp3] [--stills 0.5,4,27]
+// Usage: node src/render.js [--page reel.html] [--out output/reel.mp4] [--fps 30] [--audio assets/audio/music.mp3] [--stills 0.5,4,27]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -10,16 +10,18 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => {
 const root = path.resolve(__dirname, '..');
 const out = path.resolve(root, args.out || 'output/reel.mp4');
 const fps = Number(args.fps || 30);
+const pageFile = args.page || 'reel.html';
+const fade = Number(args.fade || 0.6);
 const audio = args.audio === 'none' ? null : path.resolve(root, args.audio || 'assets/audio/soundtrack.wav');
 
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.join(__dirname, 'reel.html'));
+  await page.goto('file://' + path.join(__dirname, pageFile));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every(i => i.complete));
   // preload background images
-  await page.evaluate(() => Promise.all([1,2,3,4,5].map(n => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = `../assets/keyframes/k${n}.png`; }))));
+  await page.evaluate(() => Promise.all((window.PRELOAD || [1,2,3,4,5].map(n => `../assets/keyframes/k${n}.png`)).map(src => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = src; }))));
   const duration = await page.evaluate(() => window.DURATION);
 
   if (args.stills) { // quick preview frames
@@ -35,7 +37,7 @@ const audio = args.audio === 'none' ? null : path.resolve(root, args.audio || 'a
   const ff = ['-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-'];
   if (audio) ff.push('-i', audio);
   ff.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart');
-  if (audio) ff.push('-af', `loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=out:st=${duration - 0.6}:d=0.6`, '-c:a', 'aac', '-b:a', '192k', '-shortest');
+  if (audio) ff.push('-af', `loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=out:st=${duration - fade}:d=${fade}`, '-c:a', 'aac', '-b:a', '192k', '-shortest');
   ff.push('-t', String(duration), out);
   const enc = spawn('ffmpeg', ff, { stdio: ['pipe', 'ignore', 'inherit'] });
 

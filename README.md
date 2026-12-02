@@ -22,3 +22,10 @@ Scene cuts are snapped to the music's beat grid (123 BPM): `B(k)` in `reel.html`
 3. Full render: `node src/render.js --out output/reel.mp4` (~4 min)
 
 Brand: Maarif Teal `#00AEBC`, Navy `#134577`, Deep Navy `#0C2D4D`, Amber `#F5A623` (CTA only), Montserrat.
+
+## Pyjama Day + Movie Marathon (Fri 11 Dec)
+- Reel: `src/pyjama.html` → `node src/render.js --page pyjama.html --out output/maarif-pyjama-movie-day.mp4 --fade 1.5` (23.5s, reuses `assets/audio/soundtrack.wav`).
+- Photo posts: `src/posts-pyjama.html` → `node src/render-posts.js` writes `output/posts/pyjama/*.png` (single post EN/FR, 5-slide carousel, story).
+- Images: `assets/pyjama/p1..p4` (Canva AI, 1080×1920).
+- Captions + posting plan: `content/2026-12-11-pyjama-movie-day.md`.
+- `render.js` now takes `--page` and `--fade`; pages can set `window.PRELOAD` for their images.
