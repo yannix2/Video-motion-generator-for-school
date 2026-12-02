@@ -29,3 +29,14 @@ Brand: Maarif Teal `#00AEBC`, Navy `#134577`, Deep Navy `#0C2D4D`, Amber `#F5A62
 - Images: `assets/pyjama/p1..p4` (Canva AI, 1080×1920).
 - Captions + posting plan: `content/2026-12-11-pyjama-movie-day.md`.
 - `render.js` now takes `--page` and `--fade`; pages can set `window.PRELOAD` for their images.
+
+## Run it on your own computer
+Needs Node 20+ and ffmpeg on the PATH (Windows: `winget install Gyan.FFmpeg`).
+```
+npm install
+npx playwright install chromium
+npm run posts      # output/posts/pyjama/*.png
+npm run pyjama     # output/maarif-pyjama-movie-day.mp4 (~4 min)
+npm run teaser     # output/maarif-big-week-teaser.mp4
+```
+Quick previews of a reel without a full render: `node src/render.js --page pyjama.html --stills 1.3,5.5,13.5` writes `output/stills/` (git-ignored).

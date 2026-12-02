@@ -1,0 +1,13 @@
+{
+  "name": "video-motion-generator-for-school",
+  "private": true,
+  "description": "Code-driven motion reels and social posts for IMST Lac 3",
+  "scripts": {
+    "teaser": "node src/render.js --out output/maarif-big-week-teaser.mp4",
+    "pyjama": "node src/render.js --page pyjama.html --out output/maarif-pyjama-movie-day.mp4 --fade 1.5",
+    "posts": "node src/render-posts.js"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}
