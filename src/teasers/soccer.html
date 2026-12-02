@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Soccer Tournament teaser</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>
+  /* style: sports broadcast — slanted type, scoreboard, speed lines */
+  .slant { transform-origin:center; }
+  #grade { background:linear-gradient(to bottom, rgba(8,28,50,.85) 0%, rgba(8,28,50,.25) 35%, rgba(8,28,50,0) 50%, rgba(8,28,50,.8) 78%, rgba(8,28,50,.95) 100%); }
+  #grade2 { background:linear-gradient(to bottom, rgba(8,28,50,.1) 0%, rgba(8,28,50,0) 40%, rgba(8,28,50,.85) 62%, rgba(8,28,50,.95) 100%); }
+  #board { position:absolute; left:50%; top:1150px; display:flex; height:120px; transform:translateX(-50%) skewX(-10deg); box-shadow:0 18px 50px rgba(0,0,0,.45); }
+  #board div { display:flex; align-items:center; justify-content:center; font-weight:900; font-size:56px; padding:0 34px; white-space:nowrap; }
+  #board .a { background:var(--teal); color:var(--deep); }
+  #board .v { background:#fff; color:var(--navy); font-size:48px; }
+  #board .b { background:var(--navy); color:#fff; }
+  .kick { position:absolute; left:0; right:0; text-align:center; color:var(--tealL); font-weight:800; font-size:40px; letter-spacing:.32em; }
+  .pill { position:absolute; left:50%; background:var(--amber); color:var(--deep); font-weight:900; font-size:54px; padding:16px 40px; border-radius:999px; white-space:nowrap; box-shadow:0 16px 40px rgba(0,0,0,.35); }
+  #mark { position:absolute; left:60px; top:150px; width:80px; opacity:.9; }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="bgs" class="layer"></div>
+  <div id="grade" class="layer"></div>
+  <div id="grade2" class="layer"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <div id="s1" class="layer">
+    <div id="h1" class="t slant" style="top:300px;font-size:128px">4 SCHOOLS.</div>
+    <div id="h2" class="t slant" style="top:440px;font-size:128px">1 <em>TROPHY.</em></div>
+    <div id="h3" class="t" style="top:610px;font-size:66px;color:var(--amber)">WHO TAKES IT HOME?</div>
+  </div>
+  <div id="s2" class="layer">
+    <div id="k2" class="kick" style="top:1070px">SOCCER TOURNAMENT</div>
+    <div id="board"><div class="a">IMST</div><div class="v">VS</div><div class="b">4 SCHOOLS</div></div>
+    <div id="w1" class="t slant" style="top:1320px;font-size:120px">ONE DAY.</div>
+    <div id="w2" class="t slant" style="top:1320px;font-size:120px">ALL <em>HEART.</em></div>
+  </div>
+  <div id="s3" class="layer">
+    <div id="d1" class="t" style="top:1030px;font-size:110px;color:var(--tealL)">THURSDAY</div>
+    <div id="d2" class="t slant" style="top:1150px;font-size:250px">10 DEC</div>
+  </div>
+  <div id="s4" class="layer">
+    <div id="q1" class="t" style="top:430px;font-size:130px">WHO TAKES</div>
+    <div id="q2" class="t" style="top:570px;font-size:130px">IT <em>HOME?</em></div>
+    <div id="q3" class="pill" style="top:780px">FIND OUT THURSDAY</div>
+  </div>
+
+  <img id="mark" src="../../assets/brand/logo-symbol-white.png" alt="">
+  <div id="end" class="layer"></div>
+  <canvas id="top" width="1080" height="1920"></canvas>
+  <div id="flash" class="layer"></div>
+</div>
+<script src="../lib/motion.js"></script>
+<script>
+const { p, lerp, clamp, eOutExpo, eOutBack, eIn, $, show } = M;
+// music: assets/audio/sports.mp3 from 0s — 128 BPM, bars start 0.7s
+const BAR = 1.875, D = n => +(0.7 + n * BAR).toFixed(3), HALF = n => +(0.7 + n * BAR / 2).toFixed(3);
+const IMGS = ['../../assets/teasers/trophy.png', '../../assets/keyframes/k1.png'];
+window.PRELOAD = IMGS;
+const DURATION = 13.2, CUTS = [D(1), D(3), D(4), D(5)];
+const bg = M.bgLayers($('bgs'), IMGS);
+const words = { h3: M.splitWords($('h3')), q1: M.splitWords($('q1')), q2: M.splitWords($('q2')) };
+const dChars = M.splitChars($('d2'));
+const end = M.mountEnd($('end'), 'THU <em>10 DEC</em>', 'FOLLOW FOR LIVE UPDATES');
+const fx = $('fx').getContext('2d'), ov = $("top").getContext('2d');
+
+// slam: big → 1, visible from its first frame (hook text must be up on frame 1)
+function slam(el, t, t0, from = 1.6) {
+  const k = p(t, t0, t0 + 0.2); el.style.opacity = t >= t0 ? 1 : 0;
+  el.style.transform = `skewX(-8deg) scale(${lerp(from, 1, eOutBack(k, 1.3))})`;
+}
+
+function render(t) {
+  $('world').style.transform = M.shake(t, [[0, .6], [D(0), 1.2], [D(1), .8], [HALF(4), .9], [D(3), 1], [D(4), .8]]);
+  fx.clearRect(0, 0, 1080, 1920); ov.clearRect(0, 0, 1080, 1920);
+  bg.forEach(b => b.style.opacity = 0);
+  const g1 = t < D(1) || (t >= D(4) && t < D(5)); $('grade').style.opacity = g1 ? 1 : 0; $('grade2').style.opacity = g1 ? 0 : 1;
+
+  // S1 hook: trophy
+  if (show($('s1'), t < D(1))) {
+    M.kenBurns(bg[0], t, 0, D(1), [1.18, 1.06, 0, 0, 80, 40], 0);
+    slam($('h1'), t, 0, 1.35); slam($('h2'), t, D(0));
+    M.revealWords(words.h3, t, HALF(1) - 0.05, { stagger: 0.07 });
+    const out = eIn(p(t, D(1) - 0.2, D(1))); $('s1').style.opacity = 1 - out;
+    M.burst(fx, t, D(0), 3, 540, 720, 110, 1.2);
+  }
+  // S2 scoreboard over ball in the net
+  if (show($('s2'), t >= D(1) && t < D(3))) {
+    const pz = t >= HALF(4) ? 0.25 * eOutExpo(p(t, HALF(4), HALF(4) + 0.3)) : 0; // punch-in on the ball
+    M.kenBurns(bg[1], t, D(1), D(3), [1.1 + pz, 1.18 + pz, -40 + pz * 900, -60 + pz * 900, -60 - pz * 500, -80 - pz * 500]);
+    const kk = p(t, D(1) + 0.1, D(1) + 0.4); $('k2').style.opacity = kk; $('k2').style.letterSpacing = `${lerp(.7, .32, eOutExpo(kk))}em`;
+    const kb = eOutExpo(p(t, D(1) + 0.15, D(1) + 0.5));
+    $('board').style.transform = `translateX(calc(-50% + ${(1 - kb) * -1400}px)) skewX(-10deg)`;
+    slam($('w1'), t, HALF(3)); $('w1').style.opacity = t >= HALF(3) && t < HALF(4) ? 1 : 0;
+    slam($('w2'), t, HALF(4)); $('w2').style.opacity = t >= HALF(4) ? 1 : 0;
+    M.speedLines(fx, t, 0.6 * (1 - p(t, D(1), D(1) + 1)) + (t >= HALF(4) ? 0.5 * (1 - p(t, HALF(4), HALF(4) + 0.8)) : 0));
+  }
+  // S3 date: celebrating players
+  if (show($('s3'), t >= D(3) && t < D(4))) {
+    M.kenBurns(bg[1], t, D(3), D(4), [1.45, 1.6, 120, 140, 620, 700], 0.15);
+    const kd = p(t, D(3) + 0.05, D(3) + 0.35); $('d1').style.opacity = kd; $('d1').style.letterSpacing = `${lerp(.5, .1, eOutExpo(kd))}em`;
+    dChars.forEach((c, i) => { const k = p(t, D(3) + 0.2 + i * 0.04, D(3) + 0.45 + i * 0.04);
+      c.style.transform = `translateY(${(1 - eOutBack(k, 1.6)) * 160}px) scale(${lerp(.3, 1, eOutExpo(k))})`; c.style.opacity = k > 0 ? 1 : 0; });
+    $('d2').style.transform = 'skewX(-8deg)';
+    M.speedLines(fx, t, 0.7);
+    M.burst(fx, t, D(3) + 0.25, 30, 540, 1250, 70, 0.9);
+  }
+  // S4 open loop restated, trophy close-up
+  if (show($('s4'), t >= D(4) && t < D(5))) {
+    M.kenBurns(bg[0], t, D(4), D(5), [1.5, 1.62, 0, 0, -330, -380], 0.12);
+    M.revealWords(words.q1, t, D(4) + 0.08); M.revealWords(words.q2, t, D(4) + 0.22);
+    const kq = p(t, HALF(9), HALF(9) + 0.3);
+    $('q3').style.transform = `translateX(-50%) scale(${eOutBack(kq, 1.8)}) rotate(-3deg)`; $('q3').style.opacity = kq > 0 ? 1 : 0;
+    M.sparkles(fx, t, 0.8, '#F5A623');
+  }
+  // end card
+  if (show($('end'), t >= D(5))) { const d = t - D(5); M.endCardFull(d, end); M.sparkles(ov, t, 0.7); M.burst(ov, t, D(5) + 0.2, 99, 540, 500, 110, 1.1); }
+  $('mark').style.opacity = t >= D(1) && t < D(5) ? 0.9 : 0;
+
+  CUTS.forEach(c => M.wipeBands(ov, t, c, ['#134577', '#00AEBC']));
+  $('flash').style.opacity = M.flash(t, [[D(0), .8], [D(3), .5], [D(5), .4]]);
+}
+window.render = render; window.DURATION = DURATION;
+render(0);
+</script>
+</body>
+</html>

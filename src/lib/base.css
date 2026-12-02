@@ -1,0 +1,22 @@
+/* Shared base for src/teasers/*.html (1080x1920, brand tokens, end card). */
+@font-face { font-family: 'Montserrat'; src: url('../../assets/fonts/Montserrat-latin.woff2') format('woff2'); font-weight: 100 900; }
+:root { --teal:#00AEBC; --navy:#134577; --deep:#0C2D4D; --tealL:#66CED7; --amber:#F5A623; --cream:#FFF6E9; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:var(--deep); font-family:'Montserrat', sans-serif; color:#fff; }
+.layer { position:absolute; inset:0; }
+#world { position:absolute; inset:0; overflow:hidden; }
+.bg { position:absolute; inset:-4%; background-size:cover; background-position:center; opacity:0; will-change:transform; }
+canvas { position:absolute; inset:0; }
+.t { position:absolute; left:90px; right:90px; text-align:center; font-weight:900; line-height:.95; letter-spacing:-.015em; white-space:nowrap; text-shadow:0 8px 30px rgba(4,16,30,.55); }
+.t em { font-style:normal; color:var(--teal); }
+.w { display:inline-block; overflow:hidden; vertical-align:top; padding:0 .02em .06em; }
+.w > i { display:inline-block; font-style:normal; transform:translateY(110%); }
+.c { display:inline-block; }
+#flash { background:#fff; opacity:0; }
+/* end card: safe area keeps bottom 320px and right 120px clear */
+#end .endbg { background:url('../../assets/brand/pattern-navy-1080x1920.png') center/cover; }
+#seal { position:absolute; left:50%; top:330px; width:330px; }
+#school { position:absolute; left:0; right:0; top:690px; text-align:center; font-size:36px; font-weight:700; }
+#follow { position:absolute; left:0; right:0; top:1300px; text-align:center; font-size:34px; font-weight:800; letter-spacing:.3em; }
+#cta { position:absolute; left:50%; top:1365px; display:flex; align-items:center; gap:20px; background:var(--amber); color:var(--deep); font-weight:900; font-size:58px; padding:20px 44px; border-radius:999px; white-space:nowrap; box-shadow:0 18px 50px rgba(0,0,0,.35); }
+#cta svg { width:58px; height:58px; }

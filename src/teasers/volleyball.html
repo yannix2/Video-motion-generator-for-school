@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Teachers vs Students Volleyball teaser</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>
+  /* style: face-off — diagonal split, team cards, VS slam, vote bars */
+  #grade { background:linear-gradient(to bottom, rgba(8,28,50,.88) 0%, rgba(8,28,50,.35) 30%, rgba(8,28,50,0) 45%, rgba(8,28,50,.75) 75%, rgba(8,28,50,.95) 100%); }
+  .tint { position:absolute; inset:0; mix-blend-mode:multiply; }
+  #tintA { background:rgba(0,174,188,.55); clip-path:polygon(0 0, 62% 0, 38% 100%, 0 100%); }
+  #tintB { background:rgba(245,166,35,.5); clip-path:polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }
+  #seam { position:absolute; inset:0; background:#fff; clip-path:polygon(61.6% 0, 62.4% 0, 38.4% 100%, 37.6% 100%); }
+  .team { position:absolute; font-weight:900; font-size:64px; padding:14px 34px; border-radius:16px; white-space:nowrap; box-shadow:0 14px 40px rgba(0,0,0,.4); }
+  #cardA { left:90px; top:1180px; background:var(--teal); color:var(--deep); transform:rotate(-4deg); }
+  #cardB { right:130px; top:1320px; background:var(--amber); color:var(--deep); transform:rotate(3deg); }
+  #vs { position:absolute; left:0; right:0; top:760px; text-align:center; font-weight:900; font-size:330px; letter-spacing:-.04em; color:#fff; text-shadow:0 14px 40px rgba(4,16,30,.6); -webkit-text-stroke:6px var(--deep); paint-order:stroke fill; }
+  .kick { position:absolute; left:0; right:0; text-align:center; color:var(--tealL); font-weight:800; font-size:40px; letter-spacing:.3em; }
+  .bar { position:absolute; left:110px; width:820px; height:110px; border-radius:24px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .bar i { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:24px; }
+  .bar span { position:absolute; left:34px; top:0; line-height:110px; font-weight:900; font-size:52px; color:#fff; }
+  .bar b { position:absolute; right:34px; top:0; line-height:110px; font-weight:900; font-size:52px; color:#fff; }
+  #mark { position:absolute; left:60px; top:150px; width:80px; opacity:.9; }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="bgs" class="layer"></div>
+  <div id="tints" class="layer"><div id="tintA" class="tint"></div><div id="tintB" class="tint"></div><div id="seam"></div></div>
+  <div id="grade" class="layer"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <div id="s1" class="layer">
+    <div id="a1" class="t" style="top:300px;font-size:104px">TEACHERS THINK</div>
+    <div id="a2" class="t" style="top:415px;font-size:104px">THEY'LL <em>WIN.</em></div>
+    <div id="b1" class="t" style="top:300px;font-size:104px">STUDENTS</div>
+    <div id="b2" class="t" style="top:415px;font-size:104px;color:var(--amber)">DISAGREE.</div>
+    <div id="cardA" class="team">TEACHERS</div>
+    <div id="cardB" class="team">STUDENTS</div>
+    <div id="vs">VS</div>
+  </div>
+  <div id="s2" class="layer">
+    <div id="k2" class="kick" style="top:1060px">VOLLEYBALL SHOWDOWN</div>
+    <div id="m1" class="t" style="top:1130px;font-size:150px">MONDAY</div>
+    <div id="m2" class="t" style="top:1290px;font-size:170px"><em>14 DEC</em></div>
+  </div>
+  <div id="s3" class="layer">
+    <div id="c1" class="t" style="top:1110px;font-size:128px;color:var(--teal)"><span style="color:#fff;font-size:90px">TEAM</span><br>TEACHERS?</div>
+    <div id="c2" class="t" style="top:1110px;font-size:128px;color:var(--amber)"><span style="color:#fff;font-size:90px">TEAM</span><br>STUDENTS?</div>
+  </div>
+  <div id="s4" class="layer">
+    <div id="v0" class="kick" style="top:600px">PICK YOUR SIDE</div>
+    <div class="bar" id="barA" style="top:690px"><i style="background:var(--teal)"></i><span>TEACHERS</span><b>?</b></div>
+    <div class="bar" id="barB" style="top:830px"><i style="background:var(--amber)"></i><span>STUDENTS</span><b>?</b></div>
+    <div id="v1" class="t" style="top:1010px;font-size:96px">COMMENT</div>
+    <div id="v2" class="t" style="top:1110px;font-size:96px">YOUR <em>PICK</em></div>
+  </div>
+
+  <img id="mark" src="../../assets/brand/logo-symbol-white.png" alt="">
+  <div id="end" class="layer"></div>
+  <canvas id="ovc" width="1080" height="1920"></canvas>
+  <div id="flash" class="layer"></div>
+</div>
+<script src="../lib/motion.js"></script>
+<script>
+const { p, lerp, eOutExpo, eOutBack, eIn, $, show } = M;
+// music: assets/audio/sports.mp3 from 15s (8 bars in, same grid) — bars at 0.7s + n·1.875
+const BAR = 1.875, D = n => +(0.7 + n * BAR).toFixed(3), HALF = n => +(0.7 + n * BAR / 2).toFixed(3);
+const IMGS = ['../../assets/keyframes/k3.png', '../../assets/teasers/ball.png'];
+window.PRELOAD = IMGS;
+const DURATION = 13.2, CUTS = [HALF(3), D(3), D(4), D(5)];
+const bg = M.bgLayers($('bgs'), IMGS);
+const W = id => M.splitWords($(id));
+const w = { a1: W('a1'), a2: W('a2'), b1: W('b1'), b2: W('b2'), c1: W('c1'), c2: W('c2'), v1: W('v1'), v2: W('v2') };
+const end = M.mountEnd($('end'), 'MON <em>14 DEC</em>', 'TEACHERS VS STUDENTS');
+const fx = $('fx').getContext('2d'), ov = $('ovc').getContext('2d');
+
+function render(t) {
+  $('world').style.transform = M.shake(t, [[D(1), 1.5], [HALF(3), 1.1], [HALF(4), .7], [D(3), .6], [HALF(7), .6]]);
+  fx.clearRect(0, 0, 1080, 1920); ov.clearRect(0, 0, 1080, 1920);
+  bg.forEach(b => b.style.opacity = 0);
+
+  // S1 hook: split face-off over the jump shot (teacher left in teal, student right)
+  const on1 = show($('s1'), t < HALF(3)); show($('tints'), on1);
+  if (on1) {
+    M.kenBurns(bg[0], t, 0, HALF(3), [1.12, 1.04, 0, 0, 40, 0], 0);
+    const swap = t >= HALF(1);           // line A, then line B
+    M.revealWords(w.a1, t, 0, { stagger: 0.05, out: HALF(1) - 0.2 }); M.revealWords(w.a2, t, 0.25, { out: HALF(1) - 0.2 });
+    M.revealWords(w.b1, t, HALF(1), { out: D(1) - 0.15 }); M.revealWords(w.b2, t, HALF(1) + 0.15, { out: D(1) - 0.15 });
+    const ka = eOutExpo(p(t, 0.05, 0.4)), kb = eOutExpo(p(t, HALF(1), HALF(1) + 0.35));
+    $('cardA').style.transform = `translateX(${(1 - ka) * -900}px) rotate(-4deg)`;
+    $('cardB').style.transform = `translateX(${(1 - kb) * 900}px) rotate(3deg)`;
+    $('tintA').style.opacity = swap ? 0.45 : 1; $('tintB').style.opacity = swap ? 1 : 0.35;
+    const kv = p(t, D(1), D(1) + 0.22);
+    $('vs').style.opacity = t >= D(1) ? 1 : 0; $('vs').style.transform = `scale(${lerp(3.5, 1, eOutBack(kv, 1.2))}) rotate(${lerp(-20, -6, eOutExpo(kv))}deg)`;
+    M.burst(fx, t, D(1), 5, 540, 930, 120, 1.3, ['#00AEBC', '#F5A623', '#FFFFFF']);
+  }
+  // S2 ball smash + date
+  if (show($('s2'), t >= HALF(3) && t < D(3))) {
+    const zoom = 1 + 0.35 * eOutExpo(p(t, HALF(3), HALF(3) + 0.5));          // ball flies at camera
+    const pz = t >= HALF(5) ? 0.12 * (1 - eOutExpo(p(t, HALF(5), HALF(5) + 0.4))) : 0;
+    bg[1].style.opacity = 1; bg[1].style.transform = `scale(${zoom + pz}) translateY(-120px)`;
+    const kk = p(t, HALF(4), HALF(4) + 0.3); $('k2').style.opacity = kk; $('k2').style.letterSpacing = `${lerp(.7, .3, eOutExpo(kk))}em`;
+    const k1 = p(t, HALF(4), HALF(4) + 0.25); $('m1').style.opacity = k1 > 0 ? 1 : 0; $('m1').style.transform = `scale(${lerp(2, 1, eOutBack(k1, 1.4))})`;
+    const k2 = p(t, HALF(5), HALF(5) + 0.25); $('m2').style.opacity = k2 > 0 ? 1 : 0; $('m2').style.transform = `scale(${lerp(2.4, 1, eOutBack(k2, 1.4))}) rotate(-3deg)`;
+    M.speedLines(fx, t, 0.7 * (1 - p(t, HALF(3), HALF(3) + 0.9)));
+    M.burst(fx, t, HALF(5), 12, 540, 1350, 60, 0.9, ['#00AEBC', '#F5A623', '#FFFFFF']);
+  }
+  // S3 pick a side: punch in on each player
+  if (show($('s3'), t >= D(3) && t < D(4))) {
+    const second = t >= HALF(7);
+    if (!second) M.kenBurns(bg[0], t, D(3), HALF(7), [1.75, 1.85, 250, 260, 520, 540], 0.15);
+    else M.kenBurns(bg[0], t, HALF(7), D(4), [1.75, 1.85, -330, -350, 330, 350], 0.15);
+    M.revealWords(w.c1, t, D(3) + 0.05, { out: HALF(7) - 0.12, outDur: 0.12 });
+    M.revealWords(w.c2, t, HALF(7) + 0.05, { out: D(4) - 0.15 });
+  }
+  // S4 vote bars (fill and wobble — undecided on purpose)
+  if (show($('s4'), t >= D(4) && t < D(5))) {
+    M.kenBurns(bg[0], t, D(4), D(5), [1.2, 1.25, 0, 0, 0, 0], 0);
+    bg[0].style.filter = 'blur(10px) brightness(.55)';
+    const kv = p(t, D(4) + 0.05, D(4) + 0.35); $('v0').style.opacity = kv;
+    const fill = (id, t0, wob) => { const k = eOutExpo(p(t, t0, t0 + 0.6)); const x = 50 + Math.sin((t - t0) * 7 + wob) * 6 * k;
+      $(id).firstElementChild.style.width = `${k * x}%`; $(id).style.opacity = p(t, t0 - 0.1, t0) ; };
+    fill('barA', D(4) + 0.15, 0); fill('barB', D(4) + 0.3, Math.PI);
+    M.revealWords(w.v1, t, HALF(9)); M.revealWords(w.v2, t, HALF(9) + 0.12);
+  } else bg[0].style.filter = '';
+  if (show($('end'), t >= D(5))) { M.endCardFull(t - D(5), end); M.sparkles(ov, t, 0.7); M.burst(ov, t, D(5) + 0.2, 77, 540, 500, 110, 1.1, ['#00AEBC', '#F5A623', '#FFFFFF']); }
+  $('mark').style.opacity = t >= HALF(3) && t < D(5) ? 0.9 : 0;
+
+  CUTS.forEach(c => M.wipeBands(ov, t, c, ['#F5A623', '#00AEBC']));
+  $('flash').style.opacity = M.flash(t, [[D(1), 1], [HALF(3), .5], [D(5), .4]]);
+}
+window.render = render; window.DURATION = DURATION;
+render(0);
+</script>
+</body>
+</html>

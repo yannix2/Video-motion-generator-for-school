@@ -40,3 +40,17 @@ npm run pyjama     # output/maarif-pyjama-movie-day.mp4 (~4 min)
 npm run teaser     # output/maarif-big-week-teaser.mp4
 ```
 Quick previews of a reel without a full render: `node src/render.js --page pyjama.html --stills 1.3,5.5,13.5` writes `output/stills/` (git-ignored).
+
+## Event teasers (4 styles) + Facebook detail posts
+Each teaser is its own page in `src/teasers/`, sharing `src/lib/motion.js` (word mask reveals, wipes, splats, end card) and `src/lib/base.css`.
+
+| Teaser | Style | Render |
+|---|---|---|
+| Soccer tournament | sports broadcast: slanted type, scoreboard, speed lines | `npm run soccer` |
+| Teachers vs Students | face-off: diagonal split, VS slam, vote bars | `npm run volleyball` |
+| Year 9 farm trip | travel: POV hook, boarding pass, stamp, map pin | `npm run farm` |
+| Arts Day | paint splash: giant counter, 7-item rapid list | `npm run arts` |
+
+Hook rules (from the short-form-video / viral-hooks skills): hook text on screen from frame 1, an open question closed at the end, a visual change every 1–2 s, text inside the 9:16 safe area (bottom 320 px and right 120 px kept clear). Cuts are snapped to the music's bars: `sports.mp3` is 128 BPM with bars at 0.7 s + n·1.875 s, and `soundtrack.wav` is 123 BPM with bars at 0.401 s + n·1.951 s. `--ss` picks a start offset that is a whole number of bars.
+
+Facebook detail posts (EN + FR, 1080×1350): `npm run event-posts` writes `output/posts/events/`. Captions: `content/2026-12-event-week-facebook-details-and-teasers.md`.

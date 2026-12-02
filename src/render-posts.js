@@ -10,6 +10,7 @@ const outDir = path.resolve(root, args.out || 'output/posts/pyjama');
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  page.on('pageerror', e => { console.error('PAGE ERROR:', e.message); process.exitCode = 1; });
   const url = 'file://' + path.join(__dirname, pageFile);
   await page.goto(url);
   const variants = await page.evaluate(() => window.VARIANTS);

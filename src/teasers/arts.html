@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Arts Day teaser</title>
+<link rel="stylesheet" href="../lib/base.css">
+<style>
+  /* style: paint splash — giant counter, rapid list with splat transitions */
+  #grade { background:linear-gradient(to bottom, rgba(8,28,50,.75) 0%, rgba(8,28,50,.15) 30%, rgba(8,28,50,0) 45%, rgba(8,28,50,.75) 72%, rgba(8,28,50,.92) 100%); }
+  #num { position:absolute; left:0; right:0; top:180px; text-align:center; font-weight:900; font-size:560px; line-height:1; color:var(--amber); letter-spacing:-.05em; text-shadow:0 20px 60px rgba(4,16,30,.5); }
+  .chip { position:absolute; left:50%; top:1080px; transform:translateX(-50%); background:#fff; color:var(--navy); font-weight:900; font-size:54px; padding:12px 34px; border-radius:18px; white-space:nowrap; box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  #count { position:absolute; left:0; right:0; top:170px; text-align:center; font-weight:900; font-size:300px; line-height:1; color:#fff; text-shadow:0 16px 50px rgba(4,16,30,.55); }
+  #count small { display:block; font-size:44px; letter-spacing:.3em; color:var(--tealL); margin-top:10px; }
+  #item { position:absolute; left:0; right:0; top:1150px; }
+  #item div { position:absolute; left:90px; right:90px; text-align:center; font-weight:900; font-size:112px; line-height:.95; white-space:nowrap; opacity:0; text-shadow:0 8px 30px rgba(4,16,30,.6); }
+  #item em { font-style:normal; color:var(--teal); }
+  #mark { position:absolute; left:60px; top:150px; width:80px; opacity:.9; }
+</style>
+</head>
+<body>
+<div id="world">
+  <div id="bgs" class="layer"></div>
+  <div id="grade" class="layer"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <div id="s1" class="layer">
+    <div id="num">7</div>
+    <div id="h1" class="t" style="top:770px;font-size:120px">ACTIVITIES.</div>
+    <div id="h2" class="t" style="top:900px;font-size:120px">1 <em>DAY.</em></div>
+    <div id="h3" class="t" style="top:1050px;font-size:70px;color:var(--amber)">WHICH ONE IS YOURS?</div>
+  </div>
+  <div id="s2" class="layer">
+    <div id="count">1<small>OF 7</small></div>
+    <div id="item"></div>
+  </div>
+  <div id="s3" class="layer">
+    <div id="a0" class="chip">WED <span style="color:var(--teal)">·</span> 16 DEC</div>
+    <div id="a1" class="t" style="top:1180px;font-size:190px">ARTS</div>
+    <div id="a2" class="t" style="top:1360px;font-size:190px"><em>DAY</em></div>
+  </div>
+
+  <img id="mark" src="../../assets/brand/logo-symbol-white.png" alt="">
+  <div id="end" class="layer"></div>
+  <canvas id="ovc" width="1080" height="1920"></canvas>
+  <div id="flash" class="layer"></div>
+</div>
+<script src="../lib/motion.js"></script>
+<script>
+const { p, lerp, eOutExpo, eOutBack, eIn, $, show } = M;
+// music: assets/audio/soundtrack.wav from 7.805s (4 bars in, same grid) — 123 BPM, bars at 0.401 + n·1.951
+const BEAT = 60 / 123, BAR = BEAT * 4, D = n => +(0.401 + n * BAR).toFixed(3), HALF = n => +(0.401 + n * BAR / 2).toFixed(3);
+const IMGS = ['../../assets/keyframes/k5.png', '../../assets/teasers/karaoke.png', '../../assets/teasers/chess.png'];
+window.PRELOAD = IMGS;
+// The 7 confirmed activities; each gets a crop of one of the 3 images. kb = [s0, s1, x0, x1, y0, y1]
+const ITEMS = [
+  ['KARAOKE', 1, [1.1, 1.18, 0, 0, 60, 30]],
+  ['FREE<br><em>PAINTING</em>', 0, [1.25, 1.35, 0, 0, 120, 100]],
+  ['CHESS<br><em>TOURNAMENT</em>', 2, [1.3, 1.4, 140, 160, 220, 200]],
+  ['FACE<br><em>CRAFTS</em>', 0, [1.9, 2.0, -260, -280, 520, 540]],
+  ['<em>PICTIONARY</em>', 1, [1.6, 1.7, 0, 0, -380, -400]],
+  ['<em>COLOURING</em>', 0, [1.8, 1.9, 300, 320, 160, 140]],
+  ['LIBRARY<br><em>READING</em>', 2, [1.7, 1.8, -260, -280, 620, 640]],
+];
+const SPLATS = ['#00AEBC', '#F5A623', '#C2389B', '#66CED7', '#F5A623', '#00AEBC', '#C2389B'];
+const LIST0 = D(1), STEP = BEAT * 2;                    // a new activity every 2 beats
+const LIST_END = LIST0 + ITEMS.length * STEP;            // ≈ 9.2s
+const DURATION = 14.2, CUTS = [LIST_END, D(5) + BAR / 2];
+const END = D(5) + BAR / 2;
+const bg = M.bgLayers($('bgs'), IMGS);
+const W = id => M.splitWords($(id));
+const w = { h1: W('h1'), h2: W('h2'), h3: W('h3'), a1: W('a1'), a2: W('a2') };
+const itemRoot = $('item');
+const itemDivs = ITEMS.map(([html]) => { const d = document.createElement('div'); d.innerHTML = html; itemRoot.appendChild(d); return d; });
+const itemEls = itemDivs.map(d => M.splitWords(d));
+const end = M.mountEnd($('end'), 'WED <em>16 DEC</em>', 'WHICH ONE IS YOURS?');
+const fx = $('fx').getContext('2d'), ov = $('ovc').getContext('2d');
+
+function render(t) {
+  const hits = [[0, .6], [HALF(1), .8], ...ITEMS.map((_, i) => [LIST0 + i * STEP, .45]), [LIST_END, .9]];
+  $('world').style.transform = M.shake(t, hits, 14);
+  fx.clearRect(0, 0, 1080, 1920); ov.clearRect(0, 0, 1080, 1920);
+  bg.forEach(b => b.style.opacity = 0);
+
+  // S1 hook: giant 7 on the paint explosion
+  if (show($('s1'), t < LIST0)) {
+    M.kenBurns(bg[0], t, 0, LIST0, [1.12, 1.24, 0, 0, 0, 40], 0);
+    const kn = p(t, 0, 0.2); $('num').style.opacity = 1; $('num').style.transform = `scale(${lerp(1.5, 1, eOutBack(kn, 1.5))}) rotate(${lerp(-10, -4, eOutExpo(kn))}deg)`;
+    M.revealWords(w.h1, t, 0.05); M.revealWords(w.h2, t, HALF(1) - 0.08);
+    M.revealWords(w.h3, t, HALF(1) + 0.35, { stagger: 0.06 });
+    M.splat(fx, t, 0, 1, 240, 560, 170, 'rgba(0,174,188,.55)'); M.splat(fx, t, HALF(1) - 0.08, 2, 860, 1000, 140, 'rgba(194,56,155,.5)');
+    $('s1').style.opacity = 1 - eIn(p(t, LIST0 - 0.15, LIST0));
+  }
+  // S2 rapid list: splat transition + counter + name, every 2 beats
+  if (show($('s2'), t >= LIST0 && t < LIST_END)) {
+    const i = Math.min(ITEMS.length - 1, Math.floor((t - LIST0) / STEP)), t0 = LIST0 + i * STEP;
+    const [, img, kb] = ITEMS[i];
+    M.kenBurns(bg[img], t, t0, t0 + STEP, kb, 0.12);
+    const kc = p(t, t0, t0 + 0.2);
+    $('count').firstChild.textContent = String(i + 1);
+    $('count').style.transform = `scale(${lerp(1.6, 1, eOutBack(kc, 1.6))}) rotate(${i % 2 ? 4 : -4}deg)`;
+    itemEls.forEach((ws, j) => { itemDivs[j].style.opacity = j === i ? 1 : 0; if (j === i) M.revealWords(ws, t, t0 + 0.06, { stagger: 0.07, dur: 0.32 }); });
+    // a splat of colour wipes in on each change and shrinks away as the next image shows
+    const ks = p(t, t0 - 0.12, t0 + 0.3);
+    if (ks > 0 && ks < 1) { ov.globalAlpha = 1 - eIn(p(t, t0 + 0.05, t0 + 0.3)); M.splat(ov, t, t0 - 0.12, 40 + i * 13, i % 2 ? 820 : 260, 700 + (i % 3) * 300, 900, SPLATS[i], 0.17); ov.globalAlpha = 1; }
+    M.sparkles(fx, t, 0.4, '#F5A623');
+  }
+  // S3 title on the karaoke stage
+  if (show($('s3'), t >= LIST_END && t < END)) {
+    M.kenBurns(bg[1], t, LIST_END, END, [1.05, 1.15, 0, 0, -80, -60], 0.1);
+    const ka = p(t, LIST_END + 0.05, LIST_END + 0.3); $('a0').style.opacity = ka > 0 ? 1 : 0; $('a0').style.transform = `translateX(-50%) scale(${eOutBack(ka, 1.8)}) rotate(-3deg)`;
+    M.revealWords(w.a1, t, LIST_END + 0.2); M.revealWords(w.a2, t, LIST_END + 0.35);
+    M.splat(fx, t, LIST_END + 0.15, 90, 200, 1280, 160, 'rgba(0,174,188,.6)'); M.splat(fx, t, LIST_END + 0.35, 91, 880, 1450, 150, 'rgba(245,166,35,.6)');
+    M.burst(fx, t, LIST_END + 0.2, 66, 540, 1300, 90, 1.0, ['#00AEBC', '#F5A623', '#C2389B', '#FFFFFF']);
+  }
+  if (show($('end'), t >= END)) { M.endCardFull(t - END, end); M.sparkles(ov, t, 0.7); M.burst(ov, t, END + 0.2, 88, 540, 500, 100, 1.0, ['#00AEBC', '#F5A623', '#C2389B', '#FFFFFF']); }
+  $('mark').style.opacity = t >= LIST0 && t < END ? 0.9 : 0;
+
+  CUTS.forEach(c => M.wipeBands(ov, t, c, ['#C2389B', '#00AEBC']));
+  $('flash').style.opacity = M.flash(t, [[LIST_END, .5], [END, .4]]);
+}
+window.render = render; window.DURATION = DURATION;
+render(0);
+</script>
+</body>
+</html>

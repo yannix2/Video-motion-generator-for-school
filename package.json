@@ -5,7 +5,12 @@
   "scripts": {
     "teaser": "node src/render.js --out output/maarif-big-week-teaser.mp4",
     "pyjama": "node src/render.js --page pyjama.html --out output/maarif-pyjama-movie-day.mp4 --fade 1.5",
-    "posts": "node src/render-posts.js"
+    "posts": "node src/render-posts.js",
+    "soccer": "node src/render.js --page teasers/soccer.html --audio assets/audio/sports.mp3 --out output/teasers/soccer-tournament.mp4 --fade 1.2",
+    "volleyball": "node src/render.js --page teasers/volleyball.html --audio assets/audio/sports.mp3 --ss 15 --out output/teasers/teachers-vs-students.mp4 --fade 1.2",
+    "farm": "node src/render.js --page teasers/farm.html --audio assets/audio/soundtrack.wav --out output/teasers/year9-farm-trip.mp4 --fade 1.2",
+    "arts": "node src/render.js --page teasers/arts.html --audio assets/audio/soundtrack.wav --ss 7.805 --out output/teasers/arts-day.mp4 --fade 1.2",
+    "event-posts": "node src/render-posts.js --page posts-events.html --out output/posts/events"
   },
   "devDependencies": {
     "playwright": "1.64.1"
